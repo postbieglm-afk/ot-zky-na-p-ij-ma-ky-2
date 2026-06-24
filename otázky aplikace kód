@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Příprava na test – Městské inženýrství</title>
+<style>
+  :root {
+    --paper: #f3f1ea;
+    --paper-line: #d8e3ee;
+    --ink: #1b2a3a;
+    --ink-soft: #54657a;
+    --blue: #1f5c99;
+    --blue-deep: #0f3d6e;
+    --blue-wash: #e7eff7;
+    --ok: #1d7a4d;
+    --ok-wash: #e3f3ea;
+    --bad: #b23a3a;
+    --bad-wash: #f7e6e6;
+    --amber: #b07a16;
+    --amber-wash: #f7efdd;
+    --line: #c3cdd8;
+    --shadow: 0 1px 0 rgba(15,61,110,.04), 0 12px 30px -16px rgba(15,61,110,.25);
+    --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: -1px -1px;
+    min-height: 100vh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 18px 80px; }
+
+  header.sheet {
+    border: 1.5px solid var(--blue-deep);
+    background: #fff;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .sheet-top {
+    display: flex; align-items: stretch; flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+  }
+  .sheet-mark {
+    background: var(--blue-deep); color: #fff;
+    font-family: var(--mono); font-weight: 700;
+    font-size: 13px; letter-spacing: .14em;
+    padding: 14px 16px; display: flex; align-items: center;
+    white-space: nowrap;
+  }
+  .sheet-title { padding: 12px 16px; flex: 1 1 240px; }
+  .sheet-title h1 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+  .sheet-title p { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+  .sheet-meta {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    font-family: var(--mono); font-size: 11px;
+  }
+  .sheet-meta div { padding: 8px 14px; border-right: 1px solid var(--line); color: var(--ink-soft); }
+  .sheet-meta div:last-child { border-right: 0; }
+  .sheet-meta b { display: block; color: var(--ink); font-size: 16px; font-weight: 700; margin-top: 1px; }
+
+  /* přepínač sekcí - záložky */
+  .tabs { display: flex; gap: 0; margin-bottom: 18px; border: 1.5px solid var(--blue-deep); background: #fff; box-shadow: var(--shadow); }
+  .tab {
+    flex: 1; appearance: none; border: 0; background: #fff; cursor: pointer;
+    font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--ink-soft);
+    padding: 13px 14px; border-right: 1.5px solid var(--blue-deep);
+    transition: background .12s, color .12s; text-align: center;
+  }
+  .tab:last-child { border-right: 0; }
+  .tab .sub { display:block; font-family: var(--mono); font-size: 10.5px; font-weight: 400; margin-top: 2px; opacity: .8; }
+  .tab.active { background: var(--blue-deep); color: #fff; }
+  .tab:hover:not(.active) { background: var(--blue-wash); color: var(--blue-deep); }
+
+  .card {
+    background: #fff; border: 1px solid var(--line);
+    box-shadow: var(--shadow); padding: 22px; margin-bottom: 18px;
+  }
+
+  .intro h2 { margin: 0 0 6px; font-size: 17px; }
+  .intro p { margin: 0 0 14px; color: var(--ink-soft); font-size: 14.5px; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 4px; }
+  .legend span {
+    font-family: var(--mono); font-size: 11px; color: var(--ink-soft);
+    border: 1px dashed var(--line); padding: 5px 9px; background: var(--paper);
+  }
+  .mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+  @media (max-width: 520px){ .mode-row { grid-template-columns: 1fr; } }
+
+  .btn {
+    appearance: none; border: 1.5px solid var(--blue-deep);
+    background: var(--blue-deep); color: #fff; cursor: pointer;
+    font-family: var(--sans); font-size: 14.5px; font-weight: 600;
+    padding: 12px 18px; transition: transform .05s ease, background .15s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn:hover { background: var(--blue); }
+  .btn:active { transform: translateY(1px); }
+  .btn.ghost { background: #fff; color: var(--blue-deep); }
+  .btn.ghost:hover { background: var(--blue-wash); }
+  .btn.amber { border-color: var(--amber); background: #fff; color: var(--amber); }
+  .btn.amber:hover { background: var(--amber-wash); }
+  .btn.block { width: 100%; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn .k { font-family: var(--mono); font-size: 11px; opacity: .8; border: 1px solid currentColor; padding: 0 5px; border-radius: 2px; }
+
+  .progress { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .progress .bar { flex: 1; height: 6px; background: var(--blue-wash); position: relative; overflow: hidden; }
+  .progress .bar > i { position: absolute; inset: 0 100% 0 0; background: var(--blue); transition: right .3s ease; }
+  .progress .count { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
+
+  .qhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tag {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em;
+    text-transform: uppercase; padding: 3px 8px; border: 1px solid var(--line);
+    color: var(--ink-soft); background: var(--paper);
+  }
+  .tag.src-orig { color: var(--blue-deep); border-color: var(--blue); background: var(--blue-wash); }
+  .qtext { font-size: 16.5px; font-weight: 600; line-height: 1.5; margin: 4px 0 18px; }
+
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 12px;
+    border: 1.5px solid var(--line); background: #fff;
+    padding: 13px 14px; cursor: pointer; text-align: left;
+    font-size: 14.5px; color: var(--ink); transition: border-color .12s, background .12s;
+    width: 100%; font-family: var(--sans);
+  }
+  .opt:hover:not([disabled]) { border-color: var(--blue); background: var(--blue-wash); }
+  .opt .key {
+    font-family: var(--mono); font-weight: 700; font-size: 13px;
+    width: 26px; height: 26px; flex: none; border: 1.5px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    background: var(--paper); color: var(--ink-soft); transition: all .12s;
+  }
+  .opt.selected { border-color: var(--blue); background: var(--blue-wash); }
+  .opt.selected .key { border-color: var(--blue); background: var(--blue); color: #fff; }
+  .opt.correct { border-color: var(--ok); background: var(--ok-wash); }
+  .opt.correct .key { border-color: var(--ok); background: var(--ok); color: #fff; }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-wash); }
+  .opt.wrong .key { border-color: var(--bad); background: var(--bad); color: #fff; }
+  .opt[disabled] { cursor: default; }
+  .opt .txt { padding-top: 2px; }
+
+  .feedback {
+    margin-top: 16px; padding: 12px 14px; font-size: 14px;
+    border-left: 4px solid var(--line); background: var(--paper);
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { border-color: var(--ok); background: var(--ok-wash); color: #11502f; }
+  .feedback.bad { border-color: var(--bad); background: var(--bad-wash); color: #7d2222; }
+  .feedback b { font-family: var(--mono); }
+
+  /* vysvětlení postupu */
+  .explain {
+    margin-top: 14px; border: 1px solid var(--amber); border-left: 4px solid var(--amber);
+    background: var(--amber-wash); padding: 14px 16px; display: none;
+  }
+  .explain.show { display: block; }
+  .explain h4 { margin: 0 0 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--amber); font-family: var(--mono); }
+  .explain p { margin: 0; font-size: 14px; line-height: 1.6; color: #4a3d1e; }
+
+  .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; align-items: center; }
+  .spacer { flex: 1; }
+
+  .result-score { font-family: var(--mono); font-size: 46px; font-weight: 700; color: var(--blue-deep); line-height: 1; }
+  .result-sub { color: var(--ink-soft); font-size: 14px; margin-top: 4px; }
+  .donut { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+  .breakdown { width: 100%; margin-top: 18px; border-top: 1px dashed var(--line); padding-top: 14px; }
+  .brow { display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 5px 0; }
+  .brow .bname { flex: 1; color: var(--ink); }
+  .brow .bmini { width: 120px; height: 5px; background: var(--blue-wash); position: relative; }
+  .brow .bmini > i { position: absolute; inset: 0; background: var(--blue); transform-origin: left; }
+  .brow .bnum { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); width: 46px; text-align: right; }
+
+  .review-item { border: 1px solid var(--line); background: #fff; padding: 14px; margin-bottom: 12px; }
+  .review-q { font-weight: 600; font-size: 14.5px; margin-bottom: 8px; }
+  .review-line { font-size: 13.5px; padding: 4px 0; display: flex; gap: 8px; }
+  .review-line .lab { font-family: var(--mono); font-size: 11px; padding: 1px 6px; height: fit-content; white-space: nowrap; }
+  .lab.your { background: var(--bad-wash); color: var(--bad); border: 1px solid var(--bad); }
+  .lab.right { background: var(--ok-wash); color: var(--ok); border: 1px solid var(--ok); }
+  .review-explain { margin-top: 8px; font-size: 13px; line-height: 1.55; color: #4a3d1e; background: var(--amber-wash); border-left: 3px solid var(--amber); padding: 8px 10px; }
+
+  .footnote { text-align: center; font-family: var(--mono); font-size: 11px; color: var(--ink-soft); margin-top: 30px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="sheet">
+    <div class="sheet-top">
+      <div class="sheet-mark">MNSP&nbsp;&middot;&nbsp;W</div>
+      <div class="sheet-title">
+        <h1>Příprava na přijímací test</h1>
+        <p>Stavební inženýrství &mdash; městské inženýrství (FAST VUT)</p>
+      </div>
+    </div>
+    <div class="sheet-meta">
+      <div>OBOROVÉ<b>90</b></div>
+      <div>MATEMATIKA<b>20</b></div>
+      <div>CELKEM<b>110</b></div>
+    </div>
+  </header>
+
+  <!-- PŘEPÍNAČ SEKCÍ -->
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-sec="obor">Oborové otázky<span class="sub">urbanismus · právo · ekonomie</span></button>
+    <button class="tab" data-sec="mat">Matematika a fyzika<span class="sub">s vysvětlením postupu</span></button>
+  </div>
+
+  <!-- ÚVOD: OBOROVÁ SEKCE -->
+  <section id="screen-intro-obor" class="card intro">
+    <h2>Oborové otázky (část B)</h2>
+    <p>Náhodně losované otázky se čtyřmi odpověďmi. Po potvrzení hned uvidíš, zda byla volba správná.
+       Špatně zodpovězené otázky si na konci projdeš a vyzkoušíš znovu.</p>
+    <div class="legend">
+      <span>⌨ 1–4 výběr · Enter potvrdit</span>
+      <span>30 z testu + 60 nových</span>
+      <span>právo · ÚP · ekonomie · urbanismus</span>
+    </div>
+    <div class="mode-row">
+      <button class="btn block" id="startOborAll">Spustit vše (90)</button>
+      <button class="btn ghost block" id="startOborShort">Krátké kolo (20)</button>
+    </div>
+  </section>
+
+  <!-- ÚVOD: MATEMATICKÁ SEKCE -->
+  <section id="screen-intro-mat" class="card intro hidden">
+    <h2>Matematicko-fyzikální okruh (část A, č. 1–20)</h2>
+    <p>Tady jde hlavně o pochopení souvislostí. U každého příkladu si můžeš zobrazit
+       <b>postup a vysvětlení</b> &mdash; ať už odpovíš správně, nebo ne. Otázky s obrázky z testu
+       (statika) jsou popsány slovně.</p>
+    <div class="legend">
+      <span>20 příkladů z testu</span>
+      <span>tlačítko „Zobrazit postup“</span>
+      <span>analýza · algebra · pravděpodobnost · statika</span>
+    </div>
+    <div class="mode-row">
+      <button class="btn block" id="startMatAll">Projít všech 20</button>
+      <button class="btn ghost block" id="startMatShort">Krátké kolo (10)</button>
+    </div>
+  </section>
+
+  <!-- KVÍZ -->
+  <section id="screen-quiz" class="hidden">
+    <div class="card">
+      <div class="progress">
+        <span class="count" id="qIndex">01 / 20</span>
+        <div class="bar"><i id="bar"></i></div>
+        <span class="count" id="scoreLive">✓ 0</span>
+      </div>
+      <div class="qhead">
+        <span class="tag" id="qTopic">téma</span>
+        <span class="tag" id="qSrc">zdroj</span>
+        <span class="tag" id="qId">—</span>
+      </div>
+      <div class="qtext" id="qText">…</div>
+      <div class="opts" id="opts"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="explain" id="explain">
+        <h4>Postup a vysvětlení</h4>
+        <p id="explainText"></p>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="quitBtn">Ukončit</button>
+        <button class="btn amber hidden" id="explainBtn">Zobrazit postup</button>
+        <div class="spacer"></div>
+        <button class="btn" id="confirmBtn" disabled>Potvrdit <span class="k">Enter</span></button>
+        <button class="btn hidden" id="nextBtn">Další <span class="k">Enter</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VÝSLEDEK -->
+  <section id="screen-result" class="hidden">
+    <div class="card">
+      <div class="donut">
+        <div>
+          <div class="result-score" id="finalScore">0 / 0</div>
+          <div class="result-sub" id="finalPct">úspěšnost 0 %</div>
+        </div>
+        <canvas id="ring" width="120" height="120" style="flex:none"></canvas>
+      </div>
+      <div class="breakdown" id="breakdown"></div>
+      <div class="actions" style="margin-top:20px">
+        <button class="btn ghost" id="restartBtn">Nové kolo</button>
+        <div class="spacer"></div>
+        <button class="btn" id="reviewBtn">Projít chybné odpovědi <span id="wrongCount" class="k">0</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="screen-review" class="hidden">
+    <div class="card">
+      <div class="qhead" style="justify-content:space-between">
+        <h2 style="margin:0;font-size:16px">Chybně zodpovězené otázky</h2>
+        <span class="tag" id="reviewTotalTag">0</span>
+      </div>
+      <div id="reviewList" style="margin-top:14px"></div>
+      <div class="actions" style="margin-top:8px">
+        <button class="btn ghost" id="backToResult">Zpět na výsledek</button>
+        <div class="spacer"></div>
+        <button class="btn" id="retryWrong">Znovu jen tyto otázky</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="footnote">Studijní pomůcka — odpovědi vycházejí z dodaných materiálů a vzorového testu FAST VUT.</div>
+</div>
+
+<script>
+const OBOR_QUESTIONS = [{"id":"T21","source":"vzorový test","topic":"Právo","question":"Listina základních práv a svobod má","answers":["stejnou právní sílu jako zákon","nižší právní sílu než nařízení vlády","stejnou právní sílu jako Ústava České republiky","nižší právní sílu než Ústava České republiky"],"correct":2},{"id":"T22","source":"vzorový test","topic":"Právo","question":"Kraje jsou oprávněny vydávat následující právní předpisy","answers":["nařízení a obecně závazné vyhlášky","zákonná opatření a obecně závazné vyhlášky","nařízení a zákonná opatření","obecně závazné vyhlášky a zákony"],"correct":0},{"id":"T23","source":"vzorový test","topic":"Právo","question":"Územní samospráva je v České republice reprezentována","answers":["obcemi, okresy a kraji","pouze kraji","obcemi a kraji","pouze obcemi"],"correct":2},{"id":"T24","source":"vzorový test","topic":"Právo","question":"Správní řízení je","answers":["postup správního orgánu, jehož účelem je vydání pouze deklaratorního správního rozhodnutí","postup správního orgánu, jehož účelem je vydání pouze konstitutivního správního rozhodnutí","postup správního orgánu, jehož účelem je vydání konstitutivního nebo deklaratorního správního rozhodnutí","postup správního orgánu, jehož účelem je vydání vyhlášky ministerstva"],"correct":2},{"id":"T25","source":"vzorový test","topic":"Právo","question":"Správní rozhodnutí musí vždy obsahovat následující náležitosti:","answers":["výrok a poučení účastníků","výrok, odůvodnění a rozklad","výrok, odůvodnění a poučení účastníků","výrok, odůvodnění, poučení účastníků a rozklad"],"correct":2},{"id":"T26","source":"vzorový test","topic":"Právo","question":"Mezi věcná břemena řadíme","answers":["právo stavby","služebnost","vlastnické právo","spoluvlastnictví"],"correct":1},{"id":"T27","source":"vzorový test","topic":"Územní plánování","question":"Politika územního rozvoje se zpracovává pro území","answers":["České republiky","kraje","obce","vojenského újezdu"],"correct":0},{"id":"T28","source":"vzorový test","topic":"Územní plánování","question":"Mezi územně plánovací dokumentaci nepatří","answers":["územní plán","politika územního rozvoje","zásady územního rozvoje","regulační plán"],"correct":1},{"id":"T29","source":"vzorový test","topic":"Územní plánování","question":"Obligatorně pořizovaným územně plánovacím podkladem se rozumí","answers":["zásady územního rozvoje","politika územního rozvoje","územní studie","územně analytické podklady"],"correct":3},{"id":"T30","source":"vzorový test","topic":"Územní plánování","question":"Regulační plán může být vydán","answers":["Ministerstvem pro místní rozvoj a Ministerstvem obrany","krajem a obcí","Ministerstvem pro místní rozvoj a krajem","vládou, krajem a obcí"],"correct":1},{"id":"T31","source":"vzorový test","topic":"Ekonomie","question":"Který z ukazatelů se změní zvýšením výkonů v prodeji drog?","answers":["GNP (hrubý národní produkt)","GDP (hrubý domácí produkt)","NEW (čisté ekonomické bohatství)","NI (národní důchod)"],"correct":2},{"id":"T32","source":"vzorový test","topic":"Ekonomie","question":"Ziskový bod (bod zvratu) představuje bod, ve kterém se","answers":["výnosy projektu převýší celkové náklady projektu","výnosy projektu rovnají celkovým nákladům projektu","výnosy projektu rovnají fixním nákladům projektu","výnosy projektu rovnají variabilním nákladům projektu"],"correct":1},{"id":"T33","source":"vzorový test","topic":"Ekonomie","question":"Rozvaha je bilance","answers":["majetku a zdrojů krytí majetku","dlouhodobého a oběžného majetku","vlastního a cizího kapitálu","příjmů a výdajů"],"correct":0},{"id":"T34","source":"vzorový test","topic":"Ekonomie","question":"Rozpočet stavebního objektu, který je podkladem pro zpracování nabídky, je kalkulace","answers":["výsledná nákladová","výsledná cenová","předběžná cenová","předběžná nákladová"],"correct":2},{"id":"T35","source":"vzorový test","topic":"Ekonomie","question":"Vykalkulujte cenu 1 m³ betonové směsi: přímý materiál 1800 Kč/m³, přímé mzdy 20 Kč/m³, stroje 80 Kč/m³, ostatní přímé náklady 530 Kč/m³. Režie výrobní 50 % a režie správní 8 % z přímých zpracovacích nákladů, zisk 3 % ze zpracovacích nákladů. (Zaokrouhlete na celé Kč.)","answers":["1820 Kč/m³","2430 Kč/m³","2825 Kč/m³","3100 Kč/m³"],"correct":2},{"id":"T36","source":"vzorový test","topic":"Ekonomie","question":"Třídník stavebních konstrukcí a prací třídí","answers":["stavební objekty a provozní soubory stavby","stavební profese","stavební díly, stavební konstrukce a stavební práce na stavebním objektu","stavební materiály na stavebním objektu"],"correct":2},{"id":"T37","source":"vzorový test","topic":"Management","question":"Na vrcholu pyramidy potřeb dle Abrahama Maslowa leží potřeba","answers":["bezpečí","ocenění a uznání","seberealizace","sounáležitosti"],"correct":2},{"id":"T38","source":"vzorový test","topic":"Management","question":"Z hlediska Time managementu jsou hlavními kritérii časové matice","answers":["vedení a řízení","důležitost a naléhavost","nabídka a poptávka","rychlost a přesnost"],"correct":1},{"id":"T39","source":"vzorový test","topic":"Právo","question":"Správní řád je pro zvláštní (speciální) právní úpravu","answers":["obecným procesním předpisem","speciální právní úpravu nahrazujícím předpisem","podpůrným (též subsidiárním) procesním předpisem","nemá ke speciální právní úpravě žádnou vazbu"],"correct":2},{"id":"T40","source":"vzorový test","topic":"Právo","question":"Orgánem obce není","answers":["zastupitelstvo obce","starosta/primátor","dozorčí rada","obecní úřad"],"correct":2},{"id":"T41","source":"vzorový test","topic":"Urbanismus – pojmy","question":"Co je zkratka ÚP?","answers":["územní prostor","územní plán","územní půdorys","územní paralela"],"correct":1},{"id":"T42","source":"vzorový test","topic":"Historie urbanismu","question":"Kdy se začal používat pojem urbanismus?","answers":["v 17. stol.","v 18. stol.","v 19. stol.","ve 20. stol."],"correct":2},{"id":"T43","source":"vzorový test","topic":"Urbanismus – pojmy","question":"Co je satelitní městečko?","answers":["malá vesnice","příměstská zástavba neměstské struktury","obec s vlastní veřejnou vybaveností","kvalitně navržená městská čtvrť"],"correct":1},{"id":"T44","source":"vzorový test","topic":"Urbanismus – pojmy","question":"Co je výsledkem urbanistických analýz?","answers":["tzv. analýzový výkres","tzv. problémový výkres","tzv. návrhový výkres","tzv. fotodokumentační výkres"],"correct":1},{"id":"T45","source":"vzorový test","topic":"Historie urbanismu","question":"Jaké město je Palmanova?","answers":["středověké","ideální","antické","vězeňské"],"correct":1},{"id":"T46","source":"vzorový test","topic":"Historie urbanismu","question":"Co je zahradní město?","answers":["drobná architektura v zahradní kolonii","filozofie města, která je reakcí na průmyslové město","tento pojem neexistuje","město, které má velké parky v blízkosti svého centra"],"correct":1},{"id":"T47","source":"vzorový test","topic":"Historie urbanismu","question":"Jaké město nepatří do našich středověkých hornických měst?","answers":["Jihlava","Kutná Hora","Ostrava","Stříbro"],"correct":2},{"id":"T48","source":"vzorový test","topic":"Urbanismus – pojmy","question":"Co je DOSS?","answers":["dálkový odsun stavebních součástí","dodatečně odsouhlasena stavební situace","dotčený orgán státní správy","dálniční odstávka stavebních součinností"],"correct":2},{"id":"T49","source":"vzorový test","topic":"Historie urbanismu","question":"Kdy byly zbourány hradby (opevnění) ve většině českých měst?","answers":["v 2. pol. 16. století","v 1. pol. 18. století","2. pol. 19. století","česká města neměla hradby"],"correct":2},{"id":"T50","source":"vzorový test","topic":"Historie urbanismu","question":"Co je to podnikatelské baroko?","answers":["historický sloh 19. století","styl architektury konce 20. století, který je nevědomě založen na nevkusu","období vrcholného baroka v Českých zemích i na Moravě","styl výstavby, který mohou provádět pouze podnikatelé"],"correct":1},{"id":"N01","source":"doplňující","topic":"Právo","question":"Nejvyšší právní sílu v právním řádu České republiky má","answers":["nařízení vlády","ústavní zákon (včetně Ústavy a Listiny)","obecně závazná vyhláška obce","vyhláška ministerstva"],"correct":1},{"id":"N02","source":"doplňující","topic":"Právo","question":"Obce vydávají v samostatné působnosti","answers":["nařízení obce","obecně závazné vyhlášky","zákonná opatření","vyhlášky kraje"],"correct":1},{"id":"N03","source":"doplňující","topic":"Právo","question":"Nařízení obce vydává obec","answers":["v samostatné působnosti","v přenesené působnosti","vždy se souhlasem kraje","pouze na základě referenda"],"correct":1},{"id":"N04","source":"doplňující","topic":"Právo","question":"Obecným procesním předpisem upravujícím postup správních orgánů je","answers":["občanský zákoník","stavební zákon","správní řád (zákon č. 500/2004 Sb.)","zákon o obcích"],"correct":2},{"id":"N05","source":"doplňující","topic":"Právo","question":"Řádným opravným prostředkem proti správnímu rozhodnutí v prvním stupni je","answers":["odvolání","žaloba k soudu","ústavní stížnost","dovolání"],"correct":0},{"id":"N06","source":"doplňující","topic":"Právo","question":"Vztah správního řádu a stavebního zákona je vztahem","answers":["dvou rovnocenných předpisů bez vzájemné vazby","obecného předpisu (správní řád) a zvláštního předpisu (stavební zákon)","zvláštního předpisu (správní řád) a obecného předpisu (stavební zákon)","nadřízeného a podřízeného orgánu"],"correct":1},{"id":"N07","source":"doplňující","topic":"Právo","question":"Mezi věcná práva k věci cizí patří","answers":["vlastnické právo","spoluvlastnictví","služebnost","držba"],"correct":2},{"id":"N08","source":"doplňující","topic":"Právo","question":"Vyvlastnění je podle zákona přípustné","answers":["kdykoliv, pokud to obec uzná za vhodné","jen ve veřejném zájmu, za náhradu a nelze-li práva získat dohodou","pouze bez náhrady","jen u staveb soukromých investorů"],"correct":1},{"id":"N09","source":"doplňující","topic":"Právo","question":"Dozor nad rozhodováním obce v přenesené působnosti vykonává","answers":["krajský úřad","Ministerstvo pro místní rozvoj","vláda ČR","Nejvyšší správní soud"],"correct":0},{"id":"N10","source":"doplňující","topic":"Právo","question":"Zastupitelstvo obce v oblasti územního plánování zejména","answers":["vykonává stavební dozor na stavbách","rozhoduje o pořízení a vydává územní plán","vydává stavební povolení","schvaluje politiku územního rozvoje"],"correct":1},{"id":"N11","source":"doplňující","topic":"Právo","question":"Veřejnoprávní smlouva uzavřená mezi stavebníkem a obcí o zajištění veřejné infrastruktury se nazývá","answers":["kupní smlouva","plánovací smlouva","koncesní smlouva","smlouva o dílo"],"correct":1},{"id":"N12","source":"doplňující","topic":"Právo","question":"Opatření obecné povahy se používá v situaci, kdy správní orgán upravuje","answers":["konkrétní věc pro jmenovitě určenou osobu","konkrétní věc pro neurčitý okruh adresátů","obecnou věc pro jednu konkrétní osobu","vnitřní organizaci ministerstva"],"correct":1},{"id":"N13","source":"doplňující","topic":"Právo","question":"Vyvlastňovacím úřadem je zpravidla","answers":["obecní úřad obce s rozšířenou působností","krajské zastupitelstvo","Ministerstvo financí","katastrální úřad"],"correct":0},{"id":"N14","source":"doplňující","topic":"Právo","question":"Veřejná zakázka je podle zákona o zadávání veřejných zakázek","answers":["bezúplatné poskytnutí služby státem","úplatná písemná smlouva mezi zadavatelem a dodavatelem na dodávky, služby nebo stavební práce","rozhodnutí o vyvlastnění","interní směrnice ministerstva"],"correct":1},{"id":"N15","source":"doplňující","topic":"Právo","question":"Mezi zásady zadávání veřejných zakázek nepatří","answers":["transparentnost","rovné zacházení a zákaz diskriminace","přiměřenost","utajení nabídek před zadavatelem"],"correct":3},{"id":"N16","source":"doplňující","topic":"Územní plánování","question":"Politiku územního rozvoje pořizuje a schvaluje","answers":["pořizuje obec, schvaluje zastupitelstvo obce","pořizuje kraj, schvaluje zastupitelstvo kraje","pořizuje Ministerstvo pro místní rozvoj, schvaluje vláda ČR","pořizuje vláda, schvaluje Parlament"],"correct":2},{"id":"N17","source":"doplňující","topic":"Územní plánování","question":"Zásady územního rozvoje (ZÚR) se pořizují pro území","answers":["celé České republiky","kraje","obce","jednotlivého pozemku"],"correct":1},{"id":"N18","source":"doplňující","topic":"Územní plánování","question":"Územní plán se zpracovává pro území","answers":["celé České republiky","kraje","obce","vojenského újezdu"],"correct":2},{"id":"N19","source":"doplňující","topic":"Územní plánování","question":"V hierarchii územně plánovací dokumentace platí, že","answers":["nižší dokumentace je závazná pro vyšší","vyšší dokumentace je závazná pro nižší","dokumentace jsou na sobě nezávislé","rozhoduje vždy regulační plán bez ohledu na ostatní"],"correct":1},{"id":"N20","source":"doplňující","topic":"Územní plánování","question":"Územní studie jako územně plánovací podklad","answers":["je vždy závazná pro rozhodování v území","není závazná, slouží jako odborný podklad","nahrazuje územní plán","vydává ji vláda"],"correct":1},{"id":"N21","source":"doplňující","topic":"Územní plánování","question":"Územně analytické podklady se aktualizují přibližně","answers":["každý rok","každé 4 roky","každých 10 let","neaktualizují se"],"correct":1},{"id":"N22","source":"doplňující","topic":"Územní plánování","question":"Výsledkem územního řízení je","answers":["stavební povolení","kolaudační souhlas","územní rozhodnutí","obecně závazná vyhláška"],"correct":2},{"id":"N23","source":"doplňující","topic":"Územní plánování","question":"V územním řízení se posuzuje zejména","answers":["konkrétní technické provedení stavby","zda lze stavbu umístit do území v souladu s územně plánovací dokumentací","cena stavby","výběr zhotovitele stavby"],"correct":1},{"id":"N24","source":"doplňující","topic":"Územní plánování","question":"Mezi nástroje územního plánování patří také","answers":["stavební deník","územní opatření o stavební uzávěře a o asanaci","kolaudační souhlas","výkaz výměr"],"correct":1},{"id":"N25","source":"doplňující","topic":"Územní plánování","question":"Regulační plán stanoví","answers":["celostátní koncepci rozvoje","podrobné podmínky pro využití pozemků a umístění a uspořádání staveb v řešené ploše","ekonomické ukazatele projektu","rozpočet stavby"],"correct":1},{"id":"N26","source":"doplňující","topic":"Územní plánování","question":"Účastníkem územního řízení zpravidla je","answers":["kterýkoliv občan ČR","žadatel, obec a vlastníci dotčených pozemků a sousedé","pouze stavební úřad","pouze projektant"],"correct":1},{"id":"N27","source":"doplňující","topic":"Územní plánování","question":"Pro území vojenských újezdů pořizuje a vydává územní a regulační plán","answers":["obec","kraj","Ministerstvo obrany","Ministerstvo vnitra"],"correct":2},{"id":"N28","source":"doplňující","topic":"Územní plánování","question":"Cílem územního plánování je především","answers":["maximalizace zisku investorů","vytváření podmínek pro udržitelný rozvoj území a ochrana veřejných zájmů","zrychlé povolování všech staveb bez omezení","stanovení daní z nemovitostí"],"correct":1},{"id":"N29","source":"doplňující","topic":"Ekonomie","question":"Bod zvratu (kritický bod) udává množství produkce, při kterém","answers":["je zisk maximální","se celkové náklady rovnají celkovým výnosům (nulový zisk)","jsou fixní náklady nulové","jsou variabilní náklady nulové"],"correct":1},{"id":"N30","source":"doplňující","topic":"Ekonomie","question":"Přímé náklady (PN) ve stavební kalkulaci tvoří","answers":["hmoty, mzdy a stroje","správní a výrobní režie","zisk a DPH","pouze materiál"],"correct":0},{"id":"N31","source":"doplňující","topic":"Ekonomie","question":"Cena stavebního díla se v kalkulaci získá jako","answers":["celkové náklady mínus zisk","celkové náklady plus zisk","pouze přímé náklady","pouze nepřímé náklady"],"correct":1},{"id":"N32","source":"doplňující","topic":"Ekonomie","question":"Vypočtěte cenu 1 m³ směsi: přímé náklady (hmoty + mzdy + stroje + OPN) celkem 2000 Kč/m³, výrobní režie 30 % a správní režie 10 % z přímých nákladů, zisk 5 % z přímých nákladů.","answers":["2400 Kč/m³","2700 Kč/m³","2900 Kč/m³","3000 Kč/m³"],"correct":2},{"id":"N33","source":"doplňující","topic":"Ekonomie","question":"Absorpční (plná) kalkulace rozpočítává na výrobek","answers":["pouze přímé náklady","pouze nepřímé náklady","všechny náklady (přímé i nepřímé)","pouze mzdové náklady"],"correct":2},{"id":"N34","source":"doplňující","topic":"Ekonomie","question":"Dynamická kalkulace na rozdíl od statické zohledňuje zejména","answers":["počet pracovníků","časový faktor (změnu nákladů a cen v čase)","barvu materiálu","polohu staveniště"],"correct":1},{"id":"N35","source":"doplňující","topic":"Ekonomie","question":"Výkaz výměr ve stavebnictví je","answers":["soupis a výpočet množství materiálů a stavebních prací","harmonogram stavby","seznam pracovníků","rozhodnutí stavebního úřadu"],"correct":0},{"id":"N36","source":"doplňující","topic":"Ekonomie","question":"Jednotková cena (Jc) ve stavebním rozpočtu je","answers":["cena za celou stavbu","cena za jednu měrnou jednotku konkrétní práce nebo dodávky","cena pozemku","cena projektové dokumentace"],"correct":1},{"id":"N37","source":"doplňující","topic":"Ekonomie","question":"Analýza nákladů a užitků (CBA) se používá především k hodnocení","answers":["ziskovosti soukromé firmy","efektivnosti veřejných (neziskových) projektů z celospolečenského hlediska","kvality stavebního materiálu","rychlosti výstavby"],"correct":1},{"id":"N38","source":"doplňující","topic":"Ekonomie","question":"Ukazatel B/C (benefit/cost) menší než 1 znamená, že projekt je","answers":["vysoce efektivní","neefektivní","ziskový","bez rizika"],"correct":1},{"id":"N39","source":"doplňující","topic":"Ekonomie","question":"Rozdíl mezi výnosy a příjmy spočívá v tom, že u výnosů je rozhodující","answers":["okamžik zaplacení","okamžik provedení výkonu","výše DPH","počet zaměstnanců"],"correct":1},{"id":"N40","source":"doplňující","topic":"Ekonomie","question":"Cenová regulace formou maximální ceny se v ČR uplatňuje například u","answers":["tabákových výrobků","nájemného a některých energií","bílého cukru","luxusního zboží"],"correct":1},{"id":"N41","source":"doplňující","topic":"Management","question":"Maslowova pyramida potřeb řadí na své úplné dno potřeby","answers":["seberealizace","uznání","fyziologické","sounáležitosti"],"correct":2},{"id":"N42","source":"doplňující","topic":"Management","question":"V časové matici (Eisenhowerově) Time managementu spadají úkoly důležité, ale nikoliv naléhavé do kvadrantu, který bychom měli zejména","answers":["ignorovat","plánovat a věnovat se mu","okamžitě delegovat jiným","úplně vypustit"],"correct":1},{"id":"N43","source":"doplňující","topic":"Management","question":"Mezi základní funkce managementu nepatří","answers":["plánování","organizování","kontrola","vyvlastňování"],"correct":3},{"id":"N44","source":"doplňující","topic":"Management","question":"Hlavními dvěma kritérii Eisenhowerovy (časové) matice jsou","answers":["cena a kvalita","důležitost a naléhavost","rychlost a přesnost","nabídka a poptávka"],"correct":1},{"id":"N45","source":"doplňující","topic":"Management","question":"Metoda řízení zásob „just in time“ se snaží zejména","answers":["maximalizovat skladové zásoby","minimalizovat zásoby a dodávat materiál právě včas","skladovat materiál co nejdéle","nakupovat materiál bez ohledu na potřebu"],"correct":1},{"id":"N46","source":"doplňující","topic":"Historie urbanismu","question":"Pravidelné pravoúhlé uspořádání ulic při zakládání antických a nových měst se označuje jako","answers":["radiálně okružní systém","hippodamický (šachovnicový) systém","vějířový systém","liniový systém"],"correct":1},{"id":"N47","source":"doplňující","topic":"Historie urbanismu","question":"Hlavním teoretikem myšlenky zahradního města byl","answers":["Le Corbusier","Ebenezer Howard","Frank Lloyd Wright","Robert Venturi"],"correct":1},{"id":"N48","source":"doplňující","topic":"Historie urbanismu","question":"Funkcionalismus v urbanismu je spojen zejména se jménem","answers":["Ebenezer Howard","Le Corbusier","Andres Duany","Patrick Geddes"],"correct":1},{"id":"N49","source":"doplňující","topic":"Historie urbanismu","question":"Pro středověká města je typická","answers":["kompaktní zástavba s hradbami a úzkými uličkami, dominantou katedrály","rozvolněná zástavba kolem dálnic","pravidelná zástavba mrakodrapů","absence jakéhokoliv opevnění"],"correct":0},{"id":"N50","source":"doplňující","topic":"Historie urbanismu","question":"Pojem urbanismus pochází z latinského základu","answers":["civis (občan)","urbs (město)","domus (dům)","via (cesta)"],"correct":1},{"id":"N51","source":"doplňující","topic":"Historie urbanismu","question":"Mezinárodní kongresy moderní architektury, které ovlivnily urbanismus 20. století, jsou známé pod zkratkou","answers":["CIAM","ÚSES","DOSS","EIA"],"correct":0},{"id":"N52","source":"doplňující","topic":"Historie urbanismu","question":"Renesance a baroko v urbanismu znamenají návrat k","answers":["antickým principům symetrie a harmonie a vznik monumentálních náměstí","úzkým středověkým uličkám","rozptýlené zástavbě bez kompozice","podzemním městům"],"correct":0},{"id":"N53","source":"doplňující","topic":"Historie urbanismu","question":"Mezi typická česká středověká hornická (horní) města patří","answers":["Ostrava","Kutná Hora","Hradec Králové","České Budějovice"],"correct":1},{"id":"N54","source":"doplňující","topic":"Urbanismus – pojmy","question":"Radiálně okružní forma města vzniká nejčastěji","answers":["umělým založením na zelené louce","přirozeným vývojem v málo členitém území","pouze v horských oblastech","pouze podél řek"],"correct":1},{"id":"N55","source":"doplňující","topic":"Urbanismus – pojmy","question":"Liniová (lineární) forma města je charakteristická rozložením","answers":["kolem jednoho centrálního náměstí","podél liniového prvku, např. řeky nebo komunikace","do pravidelné mřížky","do soustředných prstenců"],"correct":1},{"id":"N56","source":"doplňující","topic":"Urbanismus – pojmy","question":"Prvek územního systému ekologické stability propojující biocentra a umožňující migraci druhů se nazývá","answers":["biokoridor","biocentrum","solitér","alej"],"correct":0},{"id":"N57","source":"doplňující","topic":"Urbanismus – pojmy","question":"Mezi funkce městské zeleně nepatří","answers":["hygienická (snižování hluku a prašnosti)","klimatická (ovlivnění mikroklimatu)","zvyšování objemu automobilové dopravy","estetická a psychická"],"correct":2},{"id":"N58","source":"doplňující","topic":"Urbanismus – pojmy","question":"Nejekologičtějším a nejlevnějším způsobem dopravy ve městě je","answers":["osobní automobil","pěší a cyklistická doprava","letecká doprava","nákladní automobilová doprava"],"correct":1},{"id":"N59","source":"doplňující","topic":"Urbanismus – pojmy","question":"Technická infrastruktura města zahrnuje zejména","answers":["zásobování vodou, kanalizaci, energie a sítě pro přenos informací","pouze silniční síť","pouze zeleň a parky","pouze administrativní budovy"],"correct":0},{"id":"N60","source":"doplňující","topic":"Urbanismus – pojmy","question":"Metropolitní (městský) region je zpravidla","answers":["jednotlivá vesnice","velké seskupení sídel tvořené velkoměstem (metropolí) a přilehlými oblastmi (aglomerací)","samostatný stát","izolovaná průmyslová zóna bez okolní zástavby"],"correct":1}];
+const MATH_QUESTIONS = [{"id":"M01","topic":"Polynomy","question":"Polynom P(x) = (x − 1)³ · x² · (x² + 4) má reálný kořen","answers":["1 třetí násobnosti","2i první násobnosti","3 první násobnosti","0 třetí násobnosti"],"correct":0,"explain":"Kořeny čteme z kořenových činitelů. Z (x − 1)³ plyne kořen x = 1 s násobností 3. Z x² plyne kořen x = 0 s násobností 2 (ne 3). Závorka x² + 4 = 0 dává x = ±2i, což jsou komplexní (nereálné) kořeny. Reálné kořeny jsou tedy jen 1 (3×) a 0 (2×). Souvislost: násobnost kořene = mocnina příslušného činitele."},{"id":"M02","topic":"Derivace – průběh funkce","question":"Má-li funkce f v bodě x₀ druhou derivaci f''(x₀) > 0, potom funkce f","answers":["má inflexní bod x₀","nabývá v bodě x₀ lokální maximum","je v bodě x₀ rostoucí","je v bodě x₀ konvexní – nad tečnou"],"correct":3,"explain":"Druhá derivace popisuje zakřivení. f''(x₀) > 0 znamená, že graf je v okolí bodu konvexní – leží nad tečnou (otevírá se nahoru, jako ∪). Pozor na záměny: o růstu rozhoduje 1. derivace f', ne f''. Inflexní bod je naopak tam, kde f'' = 0 a mění znaménko. Lokální maximum by vyžadovalo f'(x₀) = 0 a f''(x₀) < 0."},{"id":"M03","topic":"Tečna ke grafu","question":"Rovnice tečny ke grafu funkce y = 2x⁴ + 1 v bodě [−1, 3] je","answers":["y = 8x³","y − 1 = 8x³(x − 3)","y − 3 = 8x³(x + 1)","y − 3 = −8(x + 1)"],"correct":3,"explain":"Tečna má tvar y − y₀ = f'(x₀)·(x − x₀), kde [x₀, y₀] = [−1, 3]. Derivace: f'(x) = 8x³, takže směrnice v bodě je f'(−1) = 8·(−1)³ = −8. Dosadíme: y − 3 = −8·(x − (−1)) = −8(x + 1). Časté chyby: směrnice musí být číslo (−8), ne výraz 8x³ – ten je třeba nejdřív v bodě vyčíslit."},{"id":"M04","topic":"Soustavy rovnic","question":"Soustava rovnic x + y = 2 ; 2x + 2y = 4","answers":["má nekonečně mnoho řešení","má právě jedno řešení","má právě dvě řešení","nemá řešení"],"correct":0,"explain":"Druhá rovnice je přesně dvojnásobek první (2x + 2y = 4 ⇔ x + y = 2). Jde tedy o jednu a tutéž přímku – rovnice jsou lineárně závislé. Geometricky se přímky překrývají, takže řešením je celá přímka: nekonečně mnoho dvojic. Souvislost: jedno řešení = různoběžky, žádné = rovnoběžky, nekonečně = totožné přímky."},{"id":"M05","topic":"Determinanty","question":"Vyčíslením determinantu matice [[1, 2, 3], [−1, 2, 4], [0, 0, 1]] získáme výsledek","answers":["4","−2","3","0"],"correct":0,"explain":"Rozvineme podle třetího řádku (0, 0, 1) – díky nulám zbude jen jeden člen. det = 1 · (subdeterminant z prvních dvou řádků a sloupců) = 1 · (1·2 − 2·(−1)) = 1 · (2 + 2) = 4. Tip: rozvoj volíme podle řádku/sloupce s nejvíce nulami – výpočet je nejkratší."},{"id":"M06","topic":"Inverzní matice","question":"Inverzní maticí A⁻¹ k matici A = [[1, 1], [−1, 2]] je matice","answers":["(1/2)·[[1, 1], [−1, 2]]","[[2, −1], [1, 1]]","[[1, 1], [−1, 2]]","(1/3)·[[2, −1], [1, 1]]"],"correct":3,"explain":"Pro matici 2×2 [[a, b], [c, d]] platí A⁻¹ = (1/det)·[[d, −b], [−c, a]]. Determinant: det = 1·2 − 1·(−1) = 3. Prohodíme diagonálu a změníme znaménka u b, c: [[2, −1], [1, 1]]. Celé vynásobíme 1/det = 1/3. Kontrola: A·A⁻¹ musí dát jednotkovou matici."},{"id":"M07","topic":"Neurčitý integrál","question":"Neurčitý integrál ∫ 1/(4 + x²) dx má primitivní funkci","answers":["ln(x²)","(1/2)·arctg(x/2)","4 + x²","√(4 + x²)"],"correct":1,"explain":"Vzorec: ∫ 1/(a² + x²) dx = (1/a)·arctg(x/a) + C. Zde a² = 4, tedy a = 2. Dosazením: (1/2)·arctg(x/2) + C. Souvislost: jmenovatel tvaru „konstanta + x²“ vede na arkustangens, ne na logaritmus (ten by byl při lineárním jmenovateli)."},{"id":"M08","topic":"Určitý integrál – obsah","question":"Obsah obrazce daného nerovnostmi x ≥ 0, y ≥ 0, y ≤ 2 pro 0 ≤ x < π/2 a y ≤ 2·sin(x) pro π/2 ≤ x ≤ π je","answers":["0","ln π","π + 2","π − 4"],"correct":2,"explain":"Plochu rozdělíme na dvě části podle definice horní hranice. Část 1 (0 až π/2): obdélník výšky 2, šířky π/2 → obsah = 2·(π/2) = π. Část 2 (π/2 až π): ∫ 2·sin(x) dx = [−2·cos(x)] od π/2 do π = (−2·cos π) − (−2·cos(π/2)) = 2 − 0 = 2. Součet: π + 2."},{"id":"M09","topic":"Parciální derivace","question":"Je dána funkce f(x, y) = eˣ · sin(y). Parciální derivace f'ₓ(x, y) je rovna","answers":["eˣ · sin(y)","eˣ · cos(y)","eˣ · sin(y) + eˣ · cos(y)","eˣ"],"correct":0,"explain":"Při parciální derivaci podle x bereme y jako konstantu, takže sin(y) je jen číslo. Derivujeme eˣ (dává opět eˣ) a sin(y) ponecháme: f'ₓ = eˣ · sin(y). Pro srovnání f'_y by se sin(y) zderivoval na cos(y) a eˣ by zůstal: f'_y = eˣ · cos(y)."},{"id":"M10","topic":"Distribuční funkce","question":"Náhodná veličina X má distribuční funkci F(x) = 0 pro x < 0, F(x) = x/2 pro 0 ≤ x ≤ 2 a F(x) = 1 pro x > 2. Pravděpodobnost P(X < 1,8) je rovna","answers":["∫ od 0 do 1,8 z (x/2) dx","0,9","0,1","−0,1"],"correct":1,"explain":"Distribuční funkce přímo dává F(x) = P(X ≤ x). Stačí tedy dosadit: P(X < 1,8) = F(1,8) = 1,8/2 = 0,9. Pozor: integrovat by se musela hustota f(x), ne distribuční funkce F(x) – tady máme rovnou F, takže žádný integrál nepotřebujeme."},{"id":"M11","topic":"Kvantily","question":"75procentní kvantil náhodné veličiny X, která má hustotu f(x) = 1/10 pro x ∈ ⟨0, 10⟩, je","answers":["7,50","0,75","3,00","2,50"],"correct":0,"explain":"Hustota 1/10 na intervalu ⟨0, 10⟩ je rovnoměrné (uniformní) rozdělení. Pro ně leží p-kvantil v poměrné vzdálenosti p po intervalu: x_p = 0 + p·(10 − 0). Pro p = 0,75: x = 0,75·10 = 7,5. Význam: 75 % hodnot leží nalevo od 7,5."},{"id":"M12","topic":"Spojité rozdělení","question":"Má-li spojitá náhodná veličina X hustotu f a jsou-li a, b reálná čísla, a < b, pak pravděpodobnost, že X nabude hodnoty z intervalu (a, b⟩, je rovna","answers":["∫ f(x) dx (bez mezí)","∫ od a do b z x·f(x) dx","f(b) − f(a)","∫ od a do b z f(x) dx"],"correct":3,"explain":"U spojité veličiny je pravděpodobnost dána plochou pod hustotou na daném intervalu: P(a < X ≤ b) = ∫ od a do b z f(x) dx. Výraz ∫ x·f(x) dx by byl střední hodnota (těžiště), ne pravděpodobnost. U spojité veličiny navíc nezáleží na otevřenosti/uzavřenosti mezí – bod má pravděpodobnost 0."},{"id":"M13","topic":"Testování hypotéz","question":"Testujeme H₀: střední pevnost je minimálně 30 MPa proti H: je menší než 30 MPa. Vyšlo r = −1,7, kritický obor W = {r : r < −1,731}, hladina 0,05. Na základě testu","answers":["nezamítneme hypotézu, že pevnost je minimálně 30 MPa, ale riziko jejího mylného přijetí neznáme","přijmeme hypotézu, že pevnost je menší než 30 MPa s rizikem omylu 5 %","přijmeme hypotézu, že pevnost je minimálně 30 MPa s rizikem omylu 5 %","přijmeme hypotézu, že pevnost je menší než 30 MPa s rizikem omylu 95 %"],"correct":0,"explain":"Porovnáme realizaci r = −1,7 s kritickým oborem r < −1,731. Protože −1,7 NEleží v kritickém oboru (−1,7 je větší než −1,731), H₀ nezamítáme. Klíčový detail: hladina významnosti 5 % hlídá jen riziko chybného ZAMÍTNUTÍ H₀ (chyba I. druhu). Když H₀ nezamítáme, riziko jejího mylného přijetí (chyba II. druhu, β) z testu neznáme. Proto nelze tvrdit „přijímáme se spolehlivostí“."},{"id":"M14","topic":"Intervalové odhady","question":"Je-li (0; 0,4⟩ realizace 95procentního horního intervalového odhadu směrodatné odchylky pevnosti [v MPa], potom","answers":["směrodatná odchylka pevnosti je rovna 0,4 MPa","odhad směrodatné odchylky je rovný 0,4 MPa","směrodatná odchylka je maximálně rovna 0,4 MPa","směrodatná odchylka je maximálně rovna 0,4 MPa s pravděpodobností 0,95"],"correct":3,"explain":"Horní intervalový odhad (0; 0,4⟩ říká, že skutečná hodnota leží pod horní mezí 0,4. Klíčové je slovo „odhad se spolehlivostí 95 %“: tvrzení neplatí jistě, ale s pravděpodobností 0,95. Proto nestačí říct jen „maximálně 0,4“ – správně je „maximálně 0,4 s pravděpodobností 0,95“. Bodový odhad (jediné číslo) by byl něco jiného než interval."},{"id":"M15","topic":"Bodové odhady","question":"Statistika S² = 1/(n−1) · Σ(Xᵢ − X̄)², kde X̄ je výběrový průměr, je odhadem","answers":["střední hodnoty jakéhokoliv rozdělení","rozptylu pouze normálního rozdělení","rozptylu jakéhokoliv rozdělení","směrodatné odchylky jakéhokoliv rozdělení"],"correct":2,"explain":"Tento vzorec je výběrový rozptyl. Dělení (n − 1) místo n zajišťuje nestrannost – S² je nestranným odhadem ROZPTYLU, a to u libovolného rozdělení, nejen normálního. Odhadem směrodatné odchylky by byla až odmocnina √(S²) (a ta navíc není nestranná). Střední hodnotu odhaduje výběrový průměr X̄, ne S²."},{"id":"M16","topic":"Statika – výslednice sil","question":"Dvě rovnoběžné svislé síly: F₁ = 5 kN nahoru v bodě x = 3 m a F₂ = 2 kN dolů v bodě x = 0. Poloha xR jejich výslednice je","answers":["xR = −2 m","xR = 5 m","xR = 3 m","xR = 2 m"],"correct":1,"explain":"Velikost výslednice (síly mají opačný smysl): R = F₁ − F₂ = 5 − 2 = 3 kN. Polohu najdeme z momentové podmínky k počátku: R · xR = F₁ · 3 − F₂ · 0 = 15 kN·m. Odtud xR = 15 / 3 = 5 m. Souvislost: výslednice musí dávat stejný moment jako obě síly dohromady (Varignonova věta)."},{"id":"M17","topic":"Průřezové charakteristiky","question":"Poměr minimálního a maximálního kvadratického momentu k vlastním těžišťovým osám obdélníku s poměrem stran 1 : 2 je","answers":["1 : 2","2 : 1","1 : 4","1 : 8"],"correct":2,"explain":"Kvadratický (osový) moment obdélníku: I = b·h³/12 – výška vstupuje ve třetí mocnině. Označme strany a a 2a. K ose rovnoběžné s delší stranou je „výška“ menší (a): I_min = (2a)·a³/12. K druhé ose je výška větší (2a): I_max = a·(2a)³/12 = a·8a³/12. Poměr I_min : I_max = 2a⁴ : 8a⁴ = 1 : 4. Zapamatovatelné: zdvojnásobení výšky zvětší moment 2³ = 8×, proto rozdíl roste rychle."},{"id":"M18","topic":"Statika – reakce","question":"Trojúhelníková rámová/příhradová konstrukce je zatížena silou 20 kN svisle dolů a 10 kN vodorovně (v uzlu c). Vodorovné složky reakcí Rax (pevná podpora a) a Rbx (vodorovná podpora b) mají velikosti","answers":["Rax = 5 kN, Rbx = 5 kN","Rax = 0 kN, Rbx = 10 kN","Rax = −30 kN, Rbx = 40 kN","Rax = −10 kN, Rbx = 20 kN"],"correct":2,"explain":"Reakce určíme z podmínek rovnováhy. Z momentové podmínky k bodu a vyjde vodorovná reakce v podpoře b: Rbx = 40 kN (velké rameno svislé síly 20 kN a vodorovné síly 10 kN dává velký moment). Z podmínky ΣFx = 0 pak Rax = (vnější vodorovná síla 10) − Rbx = 10 − 40 = −30 kN. Záporné znaménko znamená, že skutečný směr Rax je opačný, než byl předpokládán na obrázku. Pořadí postupu: vždy nejdřív moment (izoluje jednu neznámou), pak silové podmínky."},{"id":"M19","topic":"Statika – vnitřní síly","question":"Prostý nosník je zatížen jednou osamělou silou F uprostřed rozpětí. Průběh ohybových momentů má tvar","answers":["obdélníkový (konstantní moment po celé délce)","trojúhelníkový s vrcholem (maximem) pod silou uprostřed","konstantní nulový po celé délce","s maximy u podpor a nulou uprostřed"],"correct":1,"explain":"U prostého nosníku s osamělou silou je posouvající síla po úsecích konstantní, takže moment roste lineárně od nuly v podporách k maximu v místě působiště síly. Výsledek je trojúhelníkový obrazec s vrcholem pod silou; pro sílu uprostřed je M_max = F·L/4. Souvislost: moment je nulový tam, kde je kloubová/posuvná podpora bez vnějšího momentu (na koncích prostého nosníku)."},{"id":"M20","topic":"Statika – příhradové soustavy","question":"V příhradové soustavě (rozpětí 4 × 3 m, výška 3 m, síla F = 20 kN svisle v prostředním horním uzlu) má normálová síla N₁ ve vyznačeném prutu velikost","answers":["N₁ = −5 kN","N₁ = −10 kN","N₁ = 10 kN","N₁ = 0 kN"],"correct":2,"explain":"Sílu v jednom prutu nejrychleji určíme metodou průseku (Ritterova metoda): konstrukci pomyslně rozřízneme tak, aby řez procházel hledaným prutem, a napíšeme momentovou podmínku k vhodnému uzlu, kde se ostatní protnuté pruty potkávají. Tím v rovnici zůstane jen N₁. Po dosazení reakcí (každá podpora nese polovinu, tj. 10 kN) vyjde N₁ = 10 kN. Kladné znaménko znamená tah; znaménko vždy interpretujeme: + tah, − tlak."}];
+const KEYS = ["A","B","C","D"];
+
+let activeSec = "obor"; // "obor" | "mat"
+
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function pad(n){ return String(n).padStart(2,"0"); }
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
+
+function showScreen(id){
+  ["intro-obor","intro-mat","quiz","result","review"].forEach(s=>{
+    const el = document.getElementById("screen-"+s);
+    if(el) el.classList.toggle("hidden", s!==id);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showIntro(){
+  document.getElementById("tabs").classList.remove("hidden");
+  showScreen(activeSec === "mat" ? "intro-mat" : "intro-obor");
+}
+
+// přepínání sekcí
+document.querySelectorAll(".tab").forEach(t=>{
+  t.addEventListener("click", ()=>{
+    activeSec = t.dataset.sec;
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active", x===t));
+    showIntro();
+  });
+});
+
+let session = null;
+
+function buildQuestion(q){
+  const order = shuffle([0,1,2,3]);
+  return { ref: q, order, correctPos: order.indexOf(q.correct) };
+}
+
+function startSession(list, kind){
+  const prepared = shuffle(list).map(buildQuestion);
+  session = { queue: prepared, i: 0, chosen: {}, correct: 0, locked: false, selPos: null, kind: kind };
+  document.getElementById("tabs").classList.add("hidden");
+  showScreen("quiz");
+  renderQ();
+}
+
+function renderQ(){
+  session.locked = false; session.selPos = null;
+  const item = session.queue[session.i];
+  const q = item.ref;
+  const total = session.queue.length;
+  const isMath = session.kind === "mat";
+
+  document.getElementById("qIndex").textContent = pad(session.i+1)+" / "+pad(total);
+  document.getElementById("bar").style.right = (100 - ((session.i)/total*100)) + "%";
+  document.getElementById("scoreLive").textContent = "✓ " + session.correct;
+  document.getElementById("qTopic").textContent = q.topic;
+
+  const srcEl = document.getElementById("qSrc");
+  if(isMath){ srcEl.textContent = "z testu (A)"; srcEl.className = "tag src-orig"; }
+  else { srcEl.textContent = q.source; srcEl.className = "tag" + (q.source === "vzorový test" ? " src-orig" : ""); }
+
+  document.getElementById("qId").textContent = q.id;
+  document.getElementById("qText").textContent = q.question;
+
+  const optsEl = document.getElementById("opts");
+  optsEl.innerHTML = "";
+  item.order.forEach((origIdx, pos)=>{
+    const b = document.createElement("button");
+    b.className = "opt"; b.dataset.pos = pos;
+    const key = document.createElement("span"); key.className = "key"; key.textContent = KEYS[pos];
+    const txt = document.createElement("span"); txt.className = "txt"; txt.textContent = q.answers[origIdx];
+    b.appendChild(key); b.appendChild(txt);
+    b.addEventListener("click", ()=> selectOpt(pos));
+    optsEl.appendChild(b);
+  });
+
+  const fb = document.getElementById("feedback");
+  fb.className = "feedback"; fb.textContent = "";
+  const ex = document.getElementById("explain");
+  ex.className = "explain";
+  document.getElementById("explainText").textContent = q.explain || "";
+
+  // tlačítko postup jen u matematiky a jen po odpovědi
+  document.getElementById("explainBtn").classList.add("hidden");
+  document.getElementById("explainBtn").textContent = "Zobrazit postup";
+
+  document.getElementById("confirmBtn").classList.remove("hidden");
+  document.getElementById("confirmBtn").disabled = true;
+  document.getElementById("nextBtn").classList.add("hidden");
+}
+
+function selectOpt(pos){
+  if(session.locked) return;
+  session.selPos = pos;
+  document.querySelectorAll("#opts .opt").forEach(o=> o.classList.toggle("selected", Number(o.dataset.pos)===pos));
+  document.getElementById("confirmBtn").disabled = false;
+}
+
+function confirmAnswer(){
+  if(session.locked || session.selPos===null) return;
+  session.locked = true;
+  const item = session.queue[session.i];
+  const correctPos = item.correctPos;
+  const chosen = session.selPos;
+  session.chosen[item.ref.id] = item.order[chosen];
+
+  const ok = chosen === correctPos;
+  if(ok) session.correct++;
+
+  document.querySelectorAll("#opts .opt").forEach(o=>{
+    const p = Number(o.dataset.pos);
+    o.setAttribute("disabled","");
+    o.classList.remove("selected");
+    if(p===correctPos) o.classList.add("correct");
+    else if(p===chosen) o.classList.add("wrong");
+  });
+
+  const fb = document.getElementById("feedback");
+  fb.classList.add("show");
+  if(ok){ fb.classList.add("ok"); fb.innerHTML = "Správně. Odpověď <b>"+KEYS[correctPos]+"</b> je správná."; }
+  else { fb.classList.add("bad"); fb.innerHTML = "Špatně. Správná je <b>"+KEYS[correctPos]+"</b> — "+escapeHtml(item.ref.answers[item.ref.correct]); }
+
+  document.getElementById("scoreLive").textContent = "✓ " + session.correct;
+  document.getElementById("confirmBtn").classList.add("hidden");
+  document.getElementById("nextBtn").classList.remove("hidden");
+
+  // matematika: ukaž tlačítko na postup
+  if(session.kind === "mat" && item.ref.explain){
+    document.getElementById("explainBtn").classList.remove("hidden");
+  }
+  document.getElementById("nextBtn").focus();
+}
+
+function toggleExplain(){
+  const ex = document.getElementById("explain");
+  const btn = document.getElementById("explainBtn");
+  const open = ex.classList.toggle("show");
+  btn.textContent = open ? "Skrýt postup" : "Zobrazit postup";
+}
+
+function nextQ(){
+  session.i++;
+  if(session.i >= session.queue.length) finish();
+  else renderQ();
+}
+
+function finish(){
+  const total = session.queue.length;
+  const correct = session.correct;
+  const pct = total ? Math.round(correct/total*100) : 0;
+  document.getElementById("finalScore").textContent = correct + " / " + total;
+  document.getElementById("finalPct").textContent = "úspěšnost " + pct + " %";
+  drawRing(pct);
+
+  const stat = {};
+  session.queue.forEach(item=>{
+    const t = item.ref.topic;
+    stat[t] = stat[t] || {c:0,n:0};
+    stat[t].n++;
+    if(session.chosen[item.ref.id] === item.ref.correct) stat[t].c++;
+  });
+  const bd = document.getElementById("breakdown");
+  bd.innerHTML = "";
+  Object.keys(stat).sort().forEach(t=>{
+    const s = stat[t]; const r = s.c/s.n;
+    const row = document.createElement("div");
+    row.className = "brow";
+    row.innerHTML = "<span class=\"bname\">"+escapeHtml(t)+"</span>"
+      + "<span class=\"bmini\"><i style=\"transform:scaleX("+r+")\"></i></span>"
+      + "<span class=\"bnum\">"+s.c+"/"+s.n+"</span>";
+    bd.appendChild(row);
+  });
+
+  const wrong = session.queue.filter(item=> session.chosen[item.ref.id] !== item.ref.correct);
+  document.getElementById("wrongCount").textContent = wrong.length;
+  document.getElementById("reviewBtn").disabled = wrong.length===0;
+  showScreen("result");
+}
+
+function drawRing(pct){
+  const c = document.getElementById("ring");
+  const ctx = c.getContext("2d");
+  const cx=60, cy=60, r=46;
+  ctx.clearRect(0,0,120,120);
+  ctx.lineWidth = 12; ctx.lineCap="round";
+  ctx.strokeStyle = "#e7eff7";
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = pct>=60 ? "#1d7a4d" : (pct>=40 ? "#b07a16" : "#b23a3a");
+  const start = -Math.PI/2;
+  ctx.beginPath(); ctx.arc(cx,cy,r,start,start+Math.PI*2*(pct/100)); ctx.stroke();
+  ctx.fillStyle = "#1b2a3a"; ctx.font = "700 22px ui-monospace, monospace";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText(pct+"%", cx, cy);
+}
+
+function buildReview(){
+  const wrong = session.queue.filter(item=> session.chosen[item.ref.id] !== item.ref.correct);
+  document.getElementById("reviewTotalTag").textContent = wrong.length + " ks";
+  const list = document.getElementById("reviewList");
+  list.innerHTML = "";
+  if(wrong.length===0){
+    list.innerHTML = '<p style="color:var(--ink-soft)">Žádné chyby — všechno správně. 🎯</p>';
+    document.getElementById("retryWrong").disabled = true;
+    return;
+  }
+  document.getElementById("retryWrong").disabled = false;
+  wrong.forEach(item=>{
+    const q = item.ref;
+    const yourIdx = session.chosen[q.id];
+    const div = document.createElement("div");
+    div.className = "review-item";
+    let h = '<div class="qhead"><span class="tag">'+escapeHtml(q.topic)+'</span><span class="tag">'+q.id+'</span></div>'
+      + '<div class="review-q">'+escapeHtml(q.question)+'</div>'
+      + '<div class="review-line"><span class="lab your">tvá</span><span>'+escapeHtml(q.answers[yourIdx])+'</span></div>'
+      + '<div class="review-line"><span class="lab right">správně</span><span>'+escapeHtml(q.answers[q.correct])+'</span></div>';
+    if(q.explain){ h += '<div class="review-explain">'+escapeHtml(q.explain)+'</div>'; }
+    div.innerHTML = h;
+    list.appendChild(div);
+  });
+  window._wrongList = wrong.map(w=>w.ref);
+}
+
+// události
+document.getElementById("startOborAll").onclick = ()=> startSession(OBOR_QUESTIONS, "obor");
+document.getElementById("startOborShort").onclick = ()=> startSession(shuffle(OBOR_QUESTIONS).slice(0,20), "obor");
+document.getElementById("startMatAll").onclick = ()=> startSession(MATH_QUESTIONS, "mat");
+document.getElementById("startMatShort").onclick = ()=> startSession(shuffle(MATH_QUESTIONS).slice(0,10), "mat");
+document.getElementById("confirmBtn").onclick = confirmAnswer;
+document.getElementById("nextBtn").onclick = nextQ;
+document.getElementById("explainBtn").onclick = toggleExplain;
+document.getElementById("quitBtn").onclick = ()=>{ if(confirm("Ukončit kolo a zobrazit dosavadní výsledek?")) finish(); };
+document.getElementById("restartBtn").onclick = ()=> showIntro();
+document.getElementById("reviewBtn").onclick = ()=>{ buildReview(); showScreen("review"); };
+document.getElementById("backToResult").onclick = ()=> showScreen("result");
+document.getElementById("retryWrong").onclick = ()=>{ if(window._wrongList && window._wrongList.length) startSession(window._wrongList, session.kind); };
+
+document.addEventListener("keydown", (e)=>{
+  if(document.getElementById("screen-quiz").classList.contains("hidden")) return;
+  if(["1","2","3","4"].includes(e.key)){
+    const pos = Number(e.key)-1;
+    const opts = document.querySelectorAll("#opts .opt");
+    if(opts[pos] && !session.locked) selectOpt(pos);
+  } else if(e.key==="Enter"){
+    e.preventDefault();
+    if(!session.locked){ if(session.selPos!==null) confirmAnswer(); }
+    else nextQ();
+  } else if((e.key==="p" || e.key==="P") && session && session.locked && session.kind==="mat"){
+    if(!document.getElementById("explainBtn").classList.contains("hidden")) toggleExplain();
+  }
+});
+</script>
+</body>
+</html>
